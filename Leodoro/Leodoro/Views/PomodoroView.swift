@@ -14,7 +14,7 @@ struct PomodoroView: View {
     
     var body: some View {
         VStack {
-            Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+            Text("Focus")
                 .font(.title)
                 .padding([.leading, .trailing], 20)
                 .padding(.top, 30)
@@ -34,17 +34,19 @@ struct PomodoroView: View {
             
             Spacer()
             
-            Text("Hello World")
+            Text(viewModel.timeText)
                 .font(.largeTitle)
                 .bold()
+
+            // TODO: pause button
         }
         .background(viewModel.progressColor)
         .opacity(0.5)
         .task {
-            // TODO start timer
+            await viewModel.startTimer()
         }
         .onDisappear() {
-            // TODO stopt timer
+            viewModel.stopTimer()
         }
     }
 }
