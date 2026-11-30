@@ -17,7 +17,10 @@ class PomodoroViewModel {
     var isProgressVisible: Bool
 
     var timerRunning = false
+    var isPaused = false
     var timeText = "25:00"
+    var title = "Focus"
+    var imageName = "Pomodoro"
 
     init(pomodoroManager: PomodoroManager) {
         progress = 0
@@ -30,24 +33,67 @@ class PomodoroViewModel {
     func startTimer() async {
         timerRunning = true
 
-        while timerRunning {
+        while timerRunning && !Task.isCancelled {
             try? await Task.sleep(for: .seconds(1))
+
+            if isPaused {
+                isProgressVisible.toggle()
+                continue
+            }
+
+            isProgressVisible = true
             pomodoroManager.tick()
 
-            let minutes = pomodoroManager.remainingTime / 60
-            let seconds = pomodoroManager.remainingTime % 60
-            timeText = "\(minutes):\(seconds)" // TODO: 0 vor den sekunden fehlt
-
-            progress = 1 - Double(pomodoroManager.remainingTime) / Double(pomodoroManager.workTime)
-
             if pomodoroManager.remainingTime == 0 {
-                timerRunning = false
-                // TODO: pause starten + farbe auf grün
+                pomodoroManager.nextPhase()
+                updatePhase()
+
+                if pomodoroManager.isBreak {
+                    addPoints()
+                }
             }
+
+            updateTime()
         }
     }
 
     func stopTimer() {
         timerRunning = false
+    }
+
+    func pauseTimer() {
+        isPaused.toggle()
+        isProgressVisible = true
+    }
+
+    func addPoints() {
+        let points = UserDefaults.standard.integer(forKey: "points")
+        UserDefaults.standard.set(points + 10, forKey: "points")
+    }
+
+    func updateTime() {
+        let minutes = pomodoroManager.remainingTime / 60
+        let seconds = pomodoroManager.remainingTime % 60
+        timeText = String(format: "%02d:%02d", minutes, seconds)
+
+        progress = 1 - Double(pomodoroManager.remainingTime) / Double(pomodoroManager.currentTime)
+    }
+
+    func updatePhase() {
+        if pomodoroManager.isBreak {
+            progressColor = .promodoroGreen
+
+            if pomodoroManager.pomodoroCount % 4 == 0 {
+                title = "Long Break"
+                imageName = "PomodoroShake"
+            } else {
+                title = "Break"
+                imageName = "PomodoroCafe"
+            }
+        } else {
+            progressColor = .pormodoRed
+            imageName = "Pomodoro"
+            title = "Focus"
+        }
     }
 }

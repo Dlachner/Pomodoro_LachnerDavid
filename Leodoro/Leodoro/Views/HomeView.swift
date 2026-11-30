@@ -10,14 +10,15 @@ import SwiftUI
 struct HomeView: View {
     
     @State var timerIsShowing: Bool = false
-    
+    @AppStorage("points") var points: Int = 0
+
     var body: some View {
         VStack {
             
             HStack{
                 Spacer()
                 VStack{
-                    Text("20\nPoints")
+                    Text("\(points)\nPoints")
                         .font(.title)
                         .fontWeight(.bold)
                         .padding(45)
